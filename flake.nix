@@ -10,6 +10,7 @@
       nixvim,
       nur,
       nix-index-database,
+      emacs-overlay,
       devenv,
       systems,
       ...
@@ -27,12 +28,26 @@
             nix-fast-build
             colmena
             ;
+          wechat = prev.symlinkJoin {
+            name = "wechat";
+            paths = [ prev.wechat ];
+            nativeBuildInputs = [ prev.makeWrapper ];
+            postBuild = ''
+              wrapProgram $out/bin/wechat \
+                --unset QT_QPA_PLATFORM
+            '';
+          };
         };
       };
       nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         modules = [
-          { nixpkgs.overlays = [ self.overlays.default ]; }
+          {
+            nixpkgs.overlays = [
+              self.overlays.default
+              emacs-overlay.overlays.default
+            ];
+          }
           ./configuration.nix
           nixos-hardware.nixosModules.asus-fa507rm
           sops-nix.nixosModules.sops
@@ -63,6 +78,10 @@
             inherit inputs pkgs;
             modules = [
               {
+                packages = with pkgs; [
+                  stylua
+                  beautysh
+                ];
                 env = {
                   DEVENV_SKIP_TASKS = 1;
                 };
@@ -127,7 +146,9 @@
         };
       };
     };
-
+    emacs-overlay = {
+      url = "github:nix-community/emacs-overlay";
+    };
     systems = {
       url = "github:nix-systems/default";
     };
@@ -139,5 +160,8 @@
         };
       };
     };
+  };
+  nixConfig = {
+    extra-substituters = "https://devenv.cachix.org";
   };
 }

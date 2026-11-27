@@ -28,29 +28,37 @@
       };
       initContent =
         let
-          zshConfigBefore = lib.mkOrder 550 ''
+          zshConfigBefore = lib.mkOrder 550 /* sh */ ''
             zvm_config() {
               ZVM_LINE_INIT_MODE=$ZVM_MODE_INSERT
               ZVM_VI_INSERT_ESCAPE_BINDKEY=jk
             }
           '';
-          zshConfig = lib.mkOrder 1000 ''
+          zshConfig = lib.mkOrder 1000 /* sh */ ''
             unfunction zvm_config
             fastfetch
-            cd(){
+            cd() {
               builtin cd "$@" && ls
             }
           '';
-          musicfox = lib.mkAfter ''
-            musicfox() {
-              local cookie_file=${lib.escapeShellArg osConfig.sops.secrets.neteaseCookie.path}
-              if [[ ! -r "$cookie_file" ]]; then
-                print -u2 -- "musicfox: cookie secret unavailable"
-                return 1
-              fi
-              MUSICFOX_COOKIE="$(<"$cookie_file")" command ${lib.getExe pkgs.go-musicfox} "$@"
-            }
-          '';
+          musicfox = lib.mkAfter (
+            builtins.replaceStrings
+              [ "FILEPATH" "music_exe" ]
+              [
+                osConfig.sops.secrets.neteaseCookie.path
+                (lib.getExe pkgs.go-musicfox)
+              ]
+              /* sh */ ''
+                musicfox() {
+                  local cookie_file=FILEPATH
+                  if [[ ! -r "$cookie_file" ]]; then
+                    print -u2 -- "musicfox: cookie secret unavailable"
+                    return 1
+                  fi
+                  MUSICFOX_COOKIE="$(<"$cookie_file")" command music_exe "$@"
+                }
+              ''
+          );
         in
         lib.mkMerge [
           zshConfigBefore

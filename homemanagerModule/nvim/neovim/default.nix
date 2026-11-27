@@ -108,15 +108,15 @@
                   nvchad-ui
                 ];
               })
-              base46
               plenary-nvim
               lazy-nvim
             ];
           in
-          builtins.map (plugin: {
+          (map (plugin: {
             inherit plugin;
             optional = true;
-          }) plugin;
+          }) plugin)
+          ++ [ base46 ];
       };
     };
   };

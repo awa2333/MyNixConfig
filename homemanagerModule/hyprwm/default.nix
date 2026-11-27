@@ -61,7 +61,6 @@ in
               border_size = 2;
               gaps_in = 2;
               gaps_out = 2;
-              # Border colors are owned by Stylix (general."col.*_border").
             };
             decoration = {
               rounding = 1;
@@ -87,7 +86,7 @@ in
               };
             in
             [ (Fn "3" true internalMonitor) ]
-            ++ (builtins.map (a: Fn (builtins.head a) (lib.last a) "HDMI-A-1") [
+            ++ (map (a: Fn (builtins.head a) (lib.last a) "HDMI-A-1") [
               [
                 "1"
                 true
@@ -103,9 +102,9 @@ in
                 let
                   switchWorkspaceFnGenerator = key: event: num: {
                     _args = [
-                      "SUPER + ${key} ${builtins.toString num}"
+                      "SUPER + ${key} ${toString num}"
                       (lib.generators.mkLuaInline "hl.dsp.${event}({workspace=${
-                        if num == 0 then "10" else builtins.toString num
+                        if num == 0 then "10" else toString num
                       }})")
                     ];
                   };
@@ -114,13 +113,17 @@ in
                     (switchWorkspaceFnGenerator "SHIFT + " "window.move" num)
                   ];
                 in
-                builtins.concatLists (builtins.map switchWorkspaceFn (lib.range 0 9));
-              superKeyEvent = do: key: content: {
+                builtins.concatLists (map switchWorkspaceFn (lib.range 0 9));
+              event = do: key: content: {
                 _args = [
-                  ("SUPER + " + key)
+                  key
                   (lib.generators.mkLuaInline "hl.dsp.${do}(${content})")
                 ];
               };
+              execEvent = name: cmd: (event "exec_cmd" name ''"${cmd}"'');
+              superKeyEvent =
+                do: key: content:
+                (event do ("SUPER + " + key) content);
               superKeyExec = key: cmd: superKeyEvent "exec_cmd" key ''"${cmd}"'';
               superKeyFocus = key: d: superKeyEvent "focus" key ''{direction="${d}"}'';
             in
@@ -135,6 +138,9 @@ in
               (superKeyEvent "window.fullscreen" "SPACE" ''{mode="fullscreen"}'')
               (superKeyEvent "window.close" "P" "")
               (superKeyExec "U" "noctalia msg panel-toggle launcher")
+              (execEvent "XF86AudioRaiseVolume" "wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+")
+              (execEvent "XF86AudioLowerVolume" "wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-")
+              (execEvent "XF86AudioMute" "wpctl set-mut @DEFAULT_AUDIO_SINK@ toggle")
             ]
             ++ switchWorkspace;
           on =

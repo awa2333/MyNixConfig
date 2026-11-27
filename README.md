@@ -55,16 +55,16 @@ flake.nix / flake.lock
 
 以下是当前配置确认的参数，不推测具体笔记本营销型号或独显型号：
 
-| 项目 | 当前设置 |
-| --- | --- |
-| 平台 | ASUS 笔记本平台，启用 `asusd`；`x86_64-linux` |
-| 图形 | AMD 集显 + NVIDIA 独显，PRIME offload；NVIDIA open 驱动 |
-| 内屏 | `eDP-1`，1920 × 1080 @ 144 Hz，缩放 4/3 |
-| 外屏 | `HDMI-A-1`，2560 × 1440 @ 144 Hz，缩放 4/3 |
-| 布局 | 外屏在左、内屏在右；外屏逻辑宽度 1920，内屏位置 `1920x0` |
-| 工作区 | 1、2 绑定外屏；3 绑定内屏 |
-| 启动/磁盘 | UEFI + GRUB；根分区 ext4，EFI 挂载于 `/efi`，独立 swap |
-| 版本基线 | NixOS 与 HM `stateVersion = "26.05"`；不是应随升级修改的版本号 |
+| 项目      | 当前设置                                                       |
+| --------- | -------------------------------------------------------------- |
+| 平台      | ASUS 笔记本平台，启用 `asusd`；`x86_64-linux`                  |
+| 图形      | AMD 集显 + NVIDIA 独显，PRIME offload；NVIDIA open 驱动        |
+| 内屏      | `eDP-1`，1920 × 1080 @ 144 Hz，缩放 4/3                        |
+| 外屏      | `HDMI-A-1`，2560 × 1440 @ 144 Hz，缩放 4/3                     |
+| 布局      | 外屏在左、内屏在右；外屏逻辑宽度 1920，内屏位置 `1920x0`       |
+| 工作区    | 1、2 绑定外屏；3 绑定内屏                                      |
+| 启动/磁盘 | UEFI + GRUB；根分区 ext4，EFI 挂载于 `/efi`，独立 swap         |
+| 版本基线  | NixOS 与 HM `stateVersion = "26.05"`；不是应随升级修改的版本号 |
 
 `homemanagerModule/hyprwm/default.nix` 顶部的 `internalMonitor = "eDP-1"` 同时用于显示器、工作区和视频壁纸。若机型使用 `eDP-2`，**只改这个变量**，不要复制第二条 workspace 3 规则。外屏型号、刷新率或接口变化时，另行调整 `HDMI-A-1` 规则；当前不是任意显示器自动发现方案。
 
@@ -130,14 +130,14 @@ root 和 luke 都通过 `hashedPasswordFile` 使用 SOPS 密码，且 `mutableUs
 
 ### 存储与权限
 
-| 文件/路径 | 内容与边界 |
-| --- | --- |
-| `.sops.yaml` | 公开 age recipient 与加密规则，可以提交 |
-| `secrets.yaml` | 加密的 root/luke 密码 hash、网易云 Cookie 等，可以提交 |
-| `mihomo-secret.yaml` | **SOPS binary JSON envelope**，不是普通 YAML 密文 |
-| `/home/luke/.config/sops/age/keys.txt` | age 私钥；离线备份，0600，不提交、不入 store |
-| `/run/secrets/*` | sops-nix 激活时解密的运行时文件；普通 secret 默认 0400 |
-| `/run/secrets-for-users/*` | `neededForUsers` 密码，早于用户创建阶段部署 |
+| 文件/路径                              | 内容与边界                                             |
+| -------------------------------------- | ------------------------------------------------------ |
+| `.sops.yaml`                           | 公开 age recipient 与加密规则，可以提交                |
+| `secrets.yaml`                         | 加密的 root/luke 密码 hash、网易云 Cookie 等，可以提交 |
+| `mihomo-secret.yaml`                   | **SOPS binary JSON envelope**，不是普通 YAML 密文      |
+| `/home/luke/.config/sops/age/keys.txt` | age 私钥；离线备份，0600，不提交、不入 store           |
+| `/run/secrets/*`                       | sops-nix 激活时解密的运行时文件；普通 secret 默认 0400 |
+| `/run/secrets-for-users/*`             | `neededForUsers` 密码，早于用户创建阶段部署            |
 
 Mihomo 使用 systemd `LoadCredential` 读取 root-owned secret，不必设为全局可读或创建静态 mihomo 用户。`mihomoConfig.restartUnits` 已配置为 `[ "mihomo.service" ]`，激活时 secret 变化会要求服务重启。
 

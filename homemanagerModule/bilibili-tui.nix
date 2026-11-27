@@ -66,7 +66,7 @@ in
     };
   };
   config = lib.mkIf cfg.enable {
-    home.packages = lib.mkIf (!builtins.isNull cfg.package) [ cfg.package ];
+    home.packages = lib.mkIf (!isNull cfg.package) [ cfg.package ];
     home.file."${configDir}/bilibili-tui/config.json" = lib.mkIf (cfg.settings != { }) {
       source = settingsFormat.generate "bilibili-tui-config.json" (defaultConfig // cfg.settings);
     };

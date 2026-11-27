@@ -230,6 +230,7 @@
     };
     ssh = {
       enable = true;
+      enableDefaultConfig = false;
       settings = {
         github = {
           HostName = "github.com";
@@ -258,6 +259,9 @@
         profileNames = [ "default" ];
       };
       neovim = {
+        enable = false;
+      };
+      nixvim = {
         enable = false;
       };
       kitty = {

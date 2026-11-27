@@ -8,11 +8,6 @@
   imports = [
     ./hardware-configuration.nix
   ];
-  environment = {
-    sessionVariables = {
-      NIXOS_OZONE_WL = 1;
-    };
-  };
   programs = {
     zsh = {
       enable = true;
@@ -22,6 +17,11 @@
     };
     nano = {
       enable = false;
+    };
+  };
+  environment = {
+    sessionVariables = {
+      NIXOS_OZONE_WL = 1;
     };
   };
   hardware = {
@@ -114,7 +114,6 @@
       luke = {
         isNormalUser = true;
         hashedPasswordFile = config.sops.secrets.lukePassword.path;
-        ignoreShellProgramCheck = true;
         shell = pkgs.zsh;
         extraGroups = [
           "wheel"
@@ -133,7 +132,6 @@
       noto-fonts-cjk-sans
       maple-mono.Normal-NF-CN
       nerd-fonts.jetbrains-mono
-
       gyre-fonts
       source-han-serif
       tex-gyre-math.termes
@@ -149,31 +147,29 @@
         "nix-command"
         "flakes"
       ];
-      trusted-users = [ "@wheel" ];
+      trusted-users = [
+        "root"
+        "@wheel"
+      ];
       trusted-public-keys = [
         "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
         "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw="
+        "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       ];
       trusted-substituters = [
         "https://cache.nixos-cuda.org"
         "https://devenv.cachix.org"
       ];
-      substituters =
-        let
-          chineseSubstituters = [
-            "https://mirrors.cernet.edu.cn/nix-channels/store"
-            "https://mirrors.ustc.edu.cn/nix-channels/store"
-            "https://mirrors.ha.edu.cn/nix-channels/store"
-            "https://mirror.nju.edu.cn/nix-channels/store"
-            "https://mirror.nyist.edu.cn/nix-channels/store"
-            "https://mirror.sjtu.edu.cn/nix-channels/store"
-          ];
-          addPriority = url: "${url}?priority=10";
-        in
-        (builtins.map addPriority chineseSubstituters)
-        ++ [
-          "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store"
-        ];
+      substituters = [
+        "https://mirrors.ustc.edu.cn/nix-channels/store"
+        "https://mirrors.cernet.edu.cn/nix-channels/store"
+        "https://cache.nixos.org"
+        "https://nix-community.cachix.org"
+        "https://mirrors.ha.edu.cn/nix-channels/store"
+        "https://mirror.nyist.edu.cn/nix-channels/store"
+        "https://mirror.sjtu.edu.cn/nix-channels/store"
+        "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store"
+      ];
     };
   };
   security = {
@@ -193,6 +189,9 @@
     };
     targets = {
       grub = {
+        enable = false;
+      };
+      console = {
         enable = false;
       };
     };
