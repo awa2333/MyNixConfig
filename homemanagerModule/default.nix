@@ -30,8 +30,11 @@
       sops
       wpsoffice-cn
       unzip
-      qq
       wechat
+      qq
+
+      tgpt
+      shell-gpt
     ];
     pointerCursor = {
       enable = true;
@@ -239,6 +242,15 @@
       };
     };
     btop = {
+      enable = true;
+    };
+    opencode = {
+      enable = true;
+      web = {
+        enable = true;
+      };
+    };
+    aider-chat = {
       enable = true;
     };
   };

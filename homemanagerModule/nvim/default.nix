@@ -15,5 +15,10 @@
   };
   config = {
     currentNeovim = "nixvim";
+    programs = {
+      neovide = {
+        enable = true;
+      };
+    };
   };
 }

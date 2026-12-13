@@ -173,12 +173,14 @@ sudo nix shell nixpkgs#age -c age-keygen -y /home/luke/.config/sops/age/keys.txt
 3. 在 `configuration.nix` 的 `sops.secrets` 中增加：
 
    ```nix
-   nix-access-tokens = {
-     # 使用 defaultSopsFile = ./secrets.yaml 中同名 key。
-     owner = config.users.users.luke.name;
-     mode = "0400";
-     restartUnits = [ "nix-daemon.service" ];
-   };
+   {
+     nix-access-tokens = {
+       # 使用 defaultSopsFile = ./secrets.yaml 中同名 key。
+       owner = config.users.users.luke.name;
+       mode = "0400";
+       restartUnits = [ "nix-daemon.service" ];
+     };
+   }
    ```
 
 4. 重建系统并确认 `/run/secrets/nix-access-tokens` 权限，不要把内容打印到日志。
@@ -192,8 +194,8 @@ sudo nix shell nixpkgs#age -c age-keygen -y /home/luke/.config/sops/age/keys.txt
 Git/gh 使用 `gh auth login` 与已启用的 credential helper；无需全局 `GITHUB_TOKEN`。交互式 Zsh 提供：
 
 ```bash
-musicfox                         # 启动该应用时才读取网易云 Cookie
-with-github-token some-command   # 仅为该命令及其子进程提供 GITHUB_TOKEN
+musicfox                       # 启动该应用时才读取网易云 Cookie
+with-github-token some-command # 仅为该命令及其子进程提供 GITHUB_TOKEN
 ```
 
 普通 Zsh 脚本、build/devenv 不再从 `.zshenv` 默认获取这些凭据。只有你主动包裹的命令才接收 token，**不要把不可信项目的构建包在授权函数中**。凭据仍可能被同 UID 恶意进程读取，按需环境变量不是秘密保险箱。
@@ -265,8 +267,8 @@ getent hosts github.com
 
 ```bash
 # 语法：逐个解析所有仓库 Nix 文件
-find . -path ./.git -prune -o -name '*.nix' -print0 \
-  | xargs -0 -n1 nix-instantiate --parse >/dev/null
+find . -path ./.git -prune -o -name '*.nix' -print0 |
+  xargs -0 -n1 nix-instantiate --parse >/dev/null
 
 # 核心配置：求值所有系统模块，检查 assertions 与属性错误
 nix eval .#nixosConfigurations.nixos.config.system.build.toplevel.drvPath --show-trace

@@ -80,7 +80,6 @@
               {
                 packages = with pkgs; [
                   stylua
-                  beautysh
                 ];
                 env = {
                   DEVENV_SKIP_TASKS = 1;

@@ -3,3 +3,6 @@
 secrets/*
 !secrets/mihomo.bin
 !secrets/secret.yaml
+.rumdl_cache
+result
+result-*

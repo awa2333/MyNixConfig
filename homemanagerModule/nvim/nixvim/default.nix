@@ -60,7 +60,6 @@
             signcolumn = "yes";
             wrap = false;
             autoindent = true;
-            smartindent = true;
             showmode = false;
           };
           keymaps = [
@@ -254,6 +253,58 @@
                 desc = "Close Buffer";
               };
             }
+            {
+              mode = [ "n" ];
+              key = "<leader>tf";
+              action = {
+                __raw = mkLuaClosure ''
+                  Snacks.terminal()
+                '';
+              };
+              options = {
+                desc = "New floating term";
+              };
+            }
+            {
+              mode = [
+                "n"
+                "t"
+              ];
+              key = "<leader>h";
+              action = {
+                __raw = mkLuaClosure ''
+                  Snacks.terminal(nil, {
+                  	win = {
+                  		position = "bottom",
+                  		height = 0.3,
+                  	},
+                  })
+                '';
+              };
+              options = {
+                desc = "New horizontal term";
+              };
+            }
+            {
+              mode = [
+                "n"
+                "t"
+              ];
+              key = "<leader>v";
+              action = {
+                __raw = mkLuaClosure ''
+                  Snacks.terminal(nil, {
+                  	win = {
+                  		position = "right",
+                  		width = 0.4,
+                  	},
+                  })
+                '';
+              };
+              options = {
+                desc = "New vertical term";
+              };
+            }
           ];
           plugins = {
             lsp = {
@@ -274,6 +325,9 @@
                 bashls = {
                   enable = true;
                 };
+                rumdl = {
+                  enable = true;
+                };
                 tinymist = {
                   enable = true;
                   package = null;
@@ -282,7 +336,7 @@
                   enable = true;
                   package = null;
                 };
-                basedpyright = {
+                pyrefly = {
                   enable = true;
                   package = null;
                 };
@@ -295,8 +349,9 @@
                   enable = true;
                   package = null;
                 };
-                rumdl = {
+                texlab = {
                   enable = true;
+                  package = null;
                 };
               };
             };
@@ -408,6 +463,7 @@
                     "typstyle"
                     "injected"
                   ];
+                  bibtex = [ "bibtex-tidy" ];
                   python = [
                     "ruff_organize_imports"
                     "ruff_format"
